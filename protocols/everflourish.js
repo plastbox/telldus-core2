@@ -14,7 +14,7 @@ const methods = {
 	//TELLSTICK_STOP: 512
 };
 
-function getStringSelflearningForCode(intHouse, intCode, method) {
+function getStringSelflearningForCode(intHouse, intCode, method, repeat = 5) {
 	var action = 0;
 	switch(method) {
 		case methods.TELLSTICK_TURNON:
@@ -41,7 +41,7 @@ function getStringSelflearningForCode(intHouse, intCode, method) {
 	var bits = [sssl, slss];
 	
 	var strCode = [
-		'R'.charCodeAt(0), 5,
+		'R'.charCodeAt(0), Math.max(0, Math.min(255, repeat)),
 		'T'.charCodeAt(0), 114, 60, 1, 1, 105, ssss, ssss
 	];
 
@@ -180,6 +180,10 @@ function updateDevice(topic, value) {
 	else if(prop == 'power') {
 		params.method = value == 'on' || value == 1 ? 'turnon' : 'turnoff';
 	}
+	else if(prop == 'learn') {
+		params.method = 'learn';
+	}
+	console.log('everflourish, updateDevice:', params);
 	if(!params.method) {
 		return false;
 	}
@@ -218,18 +222,17 @@ function getEverflourishCommand(params) {
 
 	var command = [];
 	if(params.model === 'selflearning') {
-		command = getStringSelflearningForCode(params.house, params.unit, params.method);
+		command = getStringSelflearningForCode(params.house, params.unit, params.method, params.repeat);
 	}
 	/*else if(params.model === 'codeswitch') {
 		command = getStringCodeSwitch(params.house, params.unit, params.method);
 	}*/
-	//command.unshift('R'.charCodeAt(0), params.repeat);
 	return Buffer.from(command);
 }
 
 module.exports = {
 	decodeData: function(params) {
-		console.log('decodeData', params);
+		//console.log('decodeData', params);
 		if(typeof params === 'string') {
 			params = params.substr(params[0] === '+' ? 2 : 0).split(';').filter(p=>!!p).reduce((carry, param) => {
 				var [key, val] = param.split(':');

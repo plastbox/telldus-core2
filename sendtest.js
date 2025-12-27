@@ -23,7 +23,7 @@ ftdi.find(0x1781, 0x0c31, function(err, devices) {
 	    	stopbits: 1,
 	    	parity: 'none'
 		}, function(err) {
-		var static = protocols['everflourish'].getCommand(117, 1, methods.TELLSTICK_TURNON);
+		var static = protocols['everflourish'].getCommand({house:15402826, unit:5, method:protocols['everflourish'].methods.TELLSTICK_LEARN, model: 'selflearning', repeat:10});
 		console.log('Send static command:', static);
 		td.write(Buffer.concat([static, Buffer.from([13, 10])]), function(err, bytesSent) {
 			if(err) { throw err; }
